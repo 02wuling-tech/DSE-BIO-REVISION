@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE Bio 完整複習 PWA</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --brand: #0f766e;
+      --brand-ink: #ffffff;
+      --soft: #f8fafc;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--brand);
+    }
+    .badge {
+      background: #ccfbf1;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .sub-stats {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 16px 40px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .row + .row {
+      margin-top: 10px;
+    }
+    input[type="search"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--soft);
+      color: var(--ink);
+    }
+    button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.99); }
+    button.active {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+    button.btn-ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: #86efac;
+    }
+    button.btn-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: #fcd34d;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .topic {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .status-pill.mastered {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+    .status-pill.review {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+    .q-en {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 2px 0 6px;
+    }
+    .q-zh {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .ans {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--soft);
+      border-left: 4px solid var(--brand);
+      font-size: 14px;
+    }
+    .ans.show { display: block; }
+    .ans-zh {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-wrap">
+      <span class="brand">HKDSE Bio 複習庫</span>
+      <span class="badge" id="masteredBadge">0 / 0 已掌握</span>
+      <span class="sub-stats" id="reviewStats">待複習：0</span>
+    </div>
+    <div class="row" style="margin:0;">
+      <button id="toggleZhBtn" class="active">繁中對照：開</button>
+      <button id="resetBtn">重設進度</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="row" id="filterBar">
+        <button class="filter-btn active" data-cat="ALL">全部</button>
+        <button class="filter-btn" data-cat="CORE">Core 核心</button>
+        <button class="filter-btn" data-cat="E1">E1 人體生理</button>
+        <button class="filter-btn" data-cat="E4">E4 生物科技</button>
+        <button class="filter-btn" data-cat="REVIEW">只看待複習</button>
+      </div>
+      <div class="row">
+        <input id="searchInput" type="search" placeholder="搜尋關鍵字（例如：ADH、nitrifying、PCR、insulin、synapse）..." />
+        <button id="expandAllBtn">全部顯示答案</button>
+      </div>
+    </section>
+
+    <section id="cardList"></section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: "c1",
+        cat: "CORE",
+        topic: "Core · Osmoregulation",
+        qEn: "How does ADH increase water reabsorption in the collecting duct?",
+        qZh: "抗利尿激素（ADH）如何增加集尿管對水的重吸收？",
+        aEn: "ADH binds to receptors on collecting duct cells, triggering insertion of aquaporin water channels into the luminal membrane, increasing water permeability and reabsorption by osmosis.",
+        aZh: "ADH 與集尿管細胞受體結合，促使水通道蛋白（aquaporin）鑲嵌至管腔膜，提高透水性並使水分藉滲透作用重吸收。"
+      },
+      {
+        id: "c2",
+        cat: "CORE",
+        topic: "Core · Blood Glucose Regulation",
+        qEn: "What is the role of insulin when blood glucose level rises after a meal?",
+        qZh: "餐後血糖上升時，胰島素（insulin）扮演什麼角色？",
+        aEn: "Insulin promotes glucose uptake by body cells, stimulates glycogenesis (glucose to glycogen) in the liver and skeletal muscles, and promotes conversion of excess glucose into fat.",
+        aZh: "胰島素促進身體細胞吸收葡萄糖，刺激肝臟與骨骼肌進行肝糖生成作用（葡萄糖轉為肝糖），並促使多餘葡萄糖轉化為脂肪。"
+      },
+      {
+        id: "c3",
+        cat: "CORE",
+        topic: "Core · Nervous Coordination",
+        qEn: "Why is synaptic transmission unidirectional?",
+        qZh: "為什麼突觸傳遞是單向的？",
+        aEn: "Neurotransmitters are released only from synaptic vesicles at the presynaptic membrane, while complementary receptors are present only on the postsynaptic membrane.",
+        aZh: "神經遞質只會從突觸前膜的突觸囊泡釋放，而互補受體僅存在於突觸後膜上。"
+      },
+      {
+        id: "c4",
+        cat: "CORE",
+        topic: "Core · Photosynthesis",
+        qEn: "State two roles of ATP and NADPH produced in the photochemical stage.",
+        qZh: "寫出光化學階段產生的 ATP 與 NADPH 在光合作用中的兩項作用。",
+        aEn: "They supply chemical energy (ATP) and reducing power (NADPH) to reduce glycerate-3-phosphate (GP) into triose phosphate (TP) in the Calvin cycle.",
+        aZh: "它們在卡爾文循環中提供化學能（ATP）與還原力（NADPH），將甘油酸-3-磷酸（GP）還原為丙糖磷酸（TP）。"
+      },
+      {
+        id: "c5",
+        cat: "CORE",
+        topic: "Core · Cellular Respiration",
+        qEn: "Why does lactic acid accumulate in skeletal muscle during strenuous exercise?",
+        qZh: "劇烈運動時，為什麼骨骼肌會累積乳酸？",
+        aEn: "Oxygen supply cannot meet demand, so pyruvate undergoes anaerobic respiration (lactate fermentation) in the cytoplasm to regenerate NAD+ so glycolysis can continue.",
+        aZh: "氧氣供應追不上需求，丙酮酸在細胞質進行無氧呼吸（乳酸發酵）以再生 NAD+，使糖酵解得以持續。"
+      },
+      {
+        id: "c6",
+        cat: "CORE",
+        topic: "Core · Immunity",
+        qEn: "How do memory B cells provide faster and stronger secondary immune response?",
+        qZh: "記憶 B 細胞如何使二次免疫反應更快、更強？",
+        aEn: "Upon re-exposure to the same antigen, memory B cells divide and differentiate rapidly into numerous plasma cells that secrete large amounts of specific antibodies.",
+        aZh: "再次接觸相同抗原時，記憶 B 細胞會迅速分裂並分化為大量漿細胞，分泌大量專一性抗體。"
+      },
+      {
+        id: "e1_1",
+        cat: "E1",
+        topic: "E1.4 · Nitrogen Cycle",
+        qEn: "State the role of nitrifying bacteria.",
+        qZh: "硝化細菌在氮循環中的角色是什麼？",
+        aEn: "Nitrifying bacteria oxidize ammonium compounds into nitrites and then into nitrates, providing nitrate ions that plants can absorb through roots.",
+        aZh: "硝化細菌將銨化合物氧化為亞硝酸鹽，再進一步氧化為硝酸鹽，提供植物根部可吸收的硝酸根離子。"
+      },
+      {
+        id: "e1_2",
+        cat: "E1",
+        topic: "E1.4 · Nitrogen Cycle",
+        qEn: "How do denitrifying bacteria affect soil fertility?",
+        qZh: "反硝化細菌對土壤肥力有什麼影響？",
+        aEn: "They convert nitrates in soil into nitrogen gas under anaerobic (waterlogged) conditions, reducing available soil nitrate and lowering soil fertility.",
+        aZh: "在缺氧（積水）環境下將土壤中的硝酸鹽還原為氮氣釋放，減少可利用的氮源並降低土壤肥力。"
+      },
+      {
+        id: "e1_3",
+        cat: "E1",
+        topic: "E1.1 · Nutrition & Digestion",
+        qEn: "How does bile aid lipid digestion without containing digestive enzymes?",
+        qZh: "膽汁不含消化酶，它是如何協助脂質消化的？",
+        aEn: "Bile salts emulsify large lipid droplets into smaller droplets, increasing surface area for lipase action.",
+        aZh: "膽鹽將大油滴乳化成細小油滴，增加脂肪酶作用的表面積。"
+      },
+      {
+        id: "e4_1",
+        cat: "E4",
+        topic: "E4 · Biotechnology",
+        qEn: "Why is Taq polymerase used in PCR?",
+        qZh: "為何 PCR 使用 Taq 聚合酶？",
+        aEn: "Taq polymerase is heat-stable and does not denature at high temperatures (~95°C) used to separate DNA strands, allowing repeated thermal cycles without adding fresh enzyme.",
+        aZh: "Taq 聚合酶具耐高溫特性，在約 95°C 分離 DNA 股時不會變性失活，可重複升溫降溫循環而無需每次補加新酶。"
+      },
+      {
+        id: "e4_2",
+        cat: "E4",
+        topic: "E4 · Biotechnology",
+        qEn: "Why are restriction enzymes and DNA ligase both needed to form recombinant DNA?",
+        qZh: "建構重組 DNA 時，為什麼同時需要限制酶與 DNA 連接酶？",
+        aEn: "Restriction enzymes cut both vector and target DNA at specific recognition sites (often leaving sticky ends), and DNA ligase joins sugar-phosphate backbones via phosphodiester bonds.",
+        aZh: "限制酶在特定辨識序列切割載體與目標 DNA（常產生黏性末端），而 DNA 連接酶透過磷酸二酯鍵將糖-磷酸骨架連接起來。"
+      },
+      {
+        id: "e4_3",
+        cat: "E4",
+        topic: "E4 · Biotechnology",
+        qEn: "How does gel electrophoresis separate DNA fragments?",
+        qZh: "凝膠電泳如何分離 DNA 片段？",
+        aEn: "DNA is negatively charged at neutral pH and migrates toward the anode in an electric field; smaller fragments move faster through gel pores than larger ones.",
+        aZh: "DNA 在中性環境帶負電，於電場中向陽極移動；較小的片段較易穿過凝膠孔隙，移動速率比大片段快。"
+      }
+    ];
+
+    const STORAGE_KEY = "hkdse_bio_pwa_state_v1";
+    let state = {
+      showZh: true,
+      cat: "ALL",
+      search: "",
+      marks: {},      // { [id]: "mastered" | "review" }
+      openAns: {}     // { [id]: boolean }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            showZh: parsed.showZh !== undefined ? !!parsed.showZh : true,
+            cat: parsed.cat || "ALL",
+            search: parsed.search || "",
+            marks: parsed.marks || {},
+            openAns: parsed.openAns || {}
+          };
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      let masteredCount = 0;
+      let reviewCount = 0;
+      for (const q of QUESTIONS) {
+        if (state.marks[q.id] === "mastered") masteredCount++;
+        if (state.marks[q.id] === "review") reviewCount++;
+      }
+      document.getElementById("masteredBadge").textContent = `${masteredCount} / ${total} 已掌握`;
+      document.getElementById("reviewStats").textContent = `待複習：${reviewCount}`;
+    }
+
+    function render() {
+      updateStats();
+
+      const zhBtn = document.getElementById("toggleZhBtn");
+      zhBtn.textContent = state.showZh ? "繁中對照：開" : "繁中對照：關";
+      zhBtn.classList.toggle("active", state.showZh);
+
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cat === state.cat);
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      if (searchInput.value !== state.search) {
+        searchInput.value = state.search;
+      }
+
+      const kw = state.search.trim().toLowerCase();
+      const filtered = QUESTIONS.filter(q => {
+        const mark = state.marks[q.id] || "";
+        if (state.cat === "REVIEW" && mark !== "review") return false;
+        if (state.cat !== "ALL" && state.cat !== "REVIEW" && q.cat !== state.cat) return false;
+        if (!kw) return true;
+        return (
+          q.topic.toLowerCase().includes(kw) ||
+          q.qEn.toLowerCase().includes(kw) ||
+          q.qZh.toLowerCase().includes(kw) ||
+          q.aEn.toLowerCase().includes(kw) ||
+          q.aZh.toLowerCase().includes(kw)
+        );
+      });
+
+      const list = document.getElementById("cardList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">找不到符合條件的題目，試試切換分類或清除搜尋字詞。</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(q => {
+        const mark = state.marks[q.id] || "";
+        const isOpen = !!state.openAns[q.id];
+        let pillHtml = `<span class="status-pill">未標記</span>`;
+        if (mark === "mastered") pillHtml = `<span class="status-pill mastered">已掌握</span>`;
+        if (mark === "review") pillHtml = `<span class="status-pill review">待複習</span>`;
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="topic">${q.topic}</span>
+              ${pillHtml}
+            </div>
+            <div class="q-en">${q.qEn}</div>
+            <div class="q-zh ${state.showZh ? "" : "hidden"}">中文對照：${q.qZh}</div>
+            <div class="row">
+              <button onclick="toggleAns('${q.id}')">${isOpen ? "隱藏答案" : "顯示答案"}</button>
+              <button class="${mark === "mastered" ? "btn-ok" : ""}" onclick="setMark('${q.id}', 'mastered')">已掌握</button>
+              <button class="${mark === "review" ? "btn-warn" : ""}" onclick="setMark('${q.id}', 'review')">待複習</button>
+            </div>
+            <div class="ans ${isOpen ? "show" : ""}">
+              <div><strong>Marking Key：</strong>${q.aEn}</div>
+              <div class="ans-zh ${state.showZh ? "" : "hidden"}"><strong>中文解析：</strong>${q.aZh}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.toggleAns = function(id) {
+      state.openAns[id] = !state.openAns[id];
+      saveState();
+      render();
+    };
+
+    window.setMark = function(id, status) {
+      if (state.marks[id] === status) {
+        delete state.marks[id];
+      } else {
+        state.marks[id] = status;
+      }
+      saveState();
+      render();
+    };
+
+    document.getElementById("toggleZhBtn").addEventListener("click", () => {
+      state.showZh = !state.showZh;
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.marks = {};
+      state.openAns = {};
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.cat = btn.dataset.cat;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      const anyClosed = QUESTIONS.some(q => !state.openAns[q.id]);
+      for (const q of QUESTIONS) {
+        state.openAns[q.id] = anyClosed;
+      }
+      saveState();
+      render();
+    });
+
+    // 動態建立 PWA Manifest
+    (function setupManifest() {
+      const manifest = {
+        name: "HKDSE Bio 完整複習 PWA",
+        short_name: "HKDSE Bio",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#0f766e"
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
+    })();
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
